@@ -18,4 +18,4 @@ jobs:
           SCRATCH_USER: ${{ secrets.SCRATCH_USER }}
           SCRATCH_PASS: ${{ secrets.SCRATCH_PASS }}
           WORKER_URL: ${{ secrets.WORKER_URL }}
-        run: python bridge.py
+        run: python -u bridge.py
