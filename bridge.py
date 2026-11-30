@@ -22,21 +22,20 @@ def encode_text(text):
     for c in text:
         idx = CHARS.find(c)
         if idx != -1:
-            # 2桁の数字（10〜99）に変換。256桁制限のため最大120文字まで
             num = idx + 10
-            if num <= 99:
-                res.append(f"{num:02d}")
-    return "".join(res)[:250]
+            res.append(f"{num:03d}")
+    return "".join(res)[:255]
 
 def decode_text(num_str):
     res = []
-    for i in range(0, len(num_str), 2):
-        chunk = num_str[i:i+2]
-        if len(chunk) == 2 and chunk.isdigit():
+    for i in range(0, len(num_str), 3):
+        chunk = num_str[i:i+3]
+        if len(chunk) == 3 and chunk.isdigit():
             idx = int(chunk) - 10
             if 0 <= idx < len(CHARS):
                 res.append(CHARS[idx])
     return "".join(res)
+
 
 session = sa.login(USERNAME, PASSWORD)
 cloud = session.connect_cloud(PROJECT_ID)
