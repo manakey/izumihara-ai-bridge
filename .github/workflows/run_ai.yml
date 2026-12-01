@@ -16,6 +16,6 @@ jobs:
       - run: pip install scratchattach requests
       - env:
           SCRATCH_USER: ${{ secrets.SCRATCH_USER }}
-          SCRATCH_PASS: ${{ secrets.SCRATCH_PASS }}
+          SESSION_ID: ${{ secrets.SESSION_ID }}
           WORKER_URL: ${{ secrets.WORKER_URL }}
         run: python -u bridge.py
