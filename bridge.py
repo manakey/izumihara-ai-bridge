@@ -44,6 +44,8 @@ print("3. 接続完了！質問を待機しています...", flush=True)
 
 start_time = time.time()
 cloud.set_var("質問", "0")
+cloud.set_var("回答", "0")
+time.sleep(2.0) # Scratchサーバーに0が完全に反映されるまで2秒待つ
 processed_q = "0"
 
 # 5時間30分（19800秒）稼働して次の定期実行へバトンタッチ
@@ -51,7 +53,6 @@ while time.time() - start_time < 19800:
     try:
         q_num = str(cloud.get_var("質問"))
         if q_num == "0":
-            # 質問欄が0に戻ったら、次の新しい質問（同じ言葉でもOK）を受け付ける
             processed_q = "0"
         elif q_num and q_num != processed_q:
             processed_q = q_num
@@ -63,7 +64,10 @@ while time.time() - start_time < 19800:
             print(f"【AI回答】{ans_text}", flush=True)
 
             ans_num = encode_text(ans_text)
-            cloud.set_var("回答", ans_num if ans_num else "100")
+            if not ans_num:
+                ans_num = "100"
+            print(f"【送信数値】{ans_num}", flush=True)
+            cloud.set_var("回答", ans_num)
             time.sleep(1.0)
             cloud.set_var("質問", "0")
             print("【送信完了】次の質問を待機します", flush=True)
