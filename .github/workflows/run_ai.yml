@@ -14,6 +14,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install scratchattach requests
+      - run: pip install scratchattach requests pykakasi
       - env:
           SCRATCH_USER: ${{ secrets.SCRATCH_USER }}
           SESSION_ID: ${{ secrets.SESSION_ID }}
