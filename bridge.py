@@ -2,13 +2,19 @@ import os
 import time
 import requests
 import scratchattach as sa
+import pykakasi
 
 USERNAME = os.environ["SCRATCH_USER"]
 SESSION_ID = os.environ["SESSION_ID"]
 WORKER_URL = os.environ["WORKER_URL"]
 PROJECT_ID = "1445948295"
 
-# Scratch側の「文字表」リスト（100番目〜250番目）と完全一致する文字一覧
+# 漢字を自動でひらがなに変換する設定
+kks = pykakasi.kakasi()
+def to_hiragana(text):
+    result = kks.convert(text)
+    return "".join([item['hira'] for item in result])
+
 CHARS = (
     "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
     "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"
@@ -18,8 +24,17 @@ CHARS = (
 )
 
 def encode_text(text):
-    res = []
+    # カタカナ・英数字・記号はそのまま残し、漢字だけひらがな化
+    converted = []
     for c in text:
+        if CHARS.find(c) != -1:
+            converted.append(c)
+        else:
+            converted.append(to_hiragana(c))
+    clean_text = "".join(converted)
+
+    res = []
+    for c in clean_text:
         idx = CHARS.find(c)
         if idx != -1:
             num = idx + 100
@@ -43,15 +58,15 @@ cloud = session.connect_cloud(PROJECT_ID)
 print("3. 接続完了！質問を待機しています...", flush=True)
 
 start_time = time.time()
-cloud.set_var("質問", "0")
-cloud.set_var("回答", "0")
-time.sleep(2.0) # Scratchサーバーに0が完全に反映されるまで2秒待つ
+# ★重要：クラウド変数名は「☁ 質問」「☁ 回答」が正式名称！
+cloud.set_var("☁ 質問", "0")
+cloud.set_var("☁ 回答", "0")
+time.sleep(2.0)
 processed_q = "0"
 
-# 5時間30分（19800秒）稼働して次の定期実行へバトンタッチ
 while time.time() - start_time < 19800:
     try:
-        q_num = str(cloud.get_var("質問"))
+        q_num = str(cloud.get_var("☁ 質問"))
         if q_num == "0":
             processed_q = "0"
         elif q_num and q_num != processed_q:
@@ -67,9 +82,9 @@ while time.time() - start_time < 19800:
             if not ans_num:
                 ans_num = "100"
             print(f"【送信数値】{ans_num}", flush=True)
-            cloud.set_var("回答", ans_num)
+            cloud.set_var("☁ 回答", ans_num)
             time.sleep(1.0)
-            cloud.set_var("質問", "0")
+            cloud.set_var("☁ 質問", "0")
             print("【送信完了】次の質問を待機します", flush=True)
     except Exception as e:
         print(f"【エラー発生】{e}", flush=True)
