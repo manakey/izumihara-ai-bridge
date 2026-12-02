@@ -8,6 +8,7 @@ SESSION_ID = os.environ["SESSION_ID"]
 WORKER_URL = os.environ["WORKER_URL"]
 PROJECT_ID = "1445948295"
 
+# Scratch側の「文字表」リスト（100番目〜250番目）と完全一致する文字一覧
 CHARS = (
     "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
     "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"
@@ -42,16 +43,17 @@ cloud = session.connect_cloud(PROJECT_ID)
 print("3. 接続完了！質問を待機しています...", flush=True)
 
 start_time = time.time()
-# 起動時に古い質問を0にリセットする
 cloud.set_var("質問", "0")
 processed_q = "0"
 
-
+# 5時間30分（19800秒）稼働して次の定期実行へバトンタッチ
 while time.time() - start_time < 19800:
     try:
         q_num = str(cloud.get_var("質問"))
-        if q_num and q_num != "0" and q_num != processed_q:
-            # 処理開始時点で記憶して重複実行を完全ブロック
+        if q_num == "0":
+            # 質問欄が0に戻ったら、次の新しい質問（同じ言葉でもOK）を受け付ける
+            processed_q = "0"
+        elif q_num and q_num != processed_q:
             processed_q = q_num
             q_text = decode_text(q_num)
             print(f"【受信】{q_text}", flush=True)
@@ -62,10 +64,10 @@ while time.time() - start_time < 19800:
 
             ans_num = encode_text(ans_text)
             cloud.set_var("回答", ans_num if ans_num else "100")
-            time.sleep(1.0) # Scratchサーバーの連続更新制限を確実に回避
+            time.sleep(1.0)
             cloud.set_var("質問", "0")
-            print("【送信完了】Scratchへ書き込みました", flush=True)
+            print("【送信完了】次の質問を待機します", flush=True)
     except Exception as e:
         print(f"【エラー発生】{e}", flush=True)
     
-    time.sleep(1.5)
+    time.sleep(1.0)
