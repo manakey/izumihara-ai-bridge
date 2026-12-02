@@ -54,8 +54,9 @@ while time.time() - start_time < 19800:
             q_text = decode_text(q_num)
             print(f"【受信】数字={q_num} -> 文字={q_text}", flush=True)
 
-            # Cloudflare Workersへ送信
-            r = requests.post(WORKER_URL, json={"prompt": q_text}, timeout=15)
+            # 15秒 -> 60秒に変更
+            r = requests.post(WORKER_URL, json={"prompt": q_text}, timeout=60)
+
             ans_text = r.json().get("reply", "つうしんエラーです")
             print(f"【AI回答】{ans_text}", flush=True)
 
