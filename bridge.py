@@ -42,8 +42,10 @@ cloud = session.connect_cloud(PROJECT_ID)
 print("3. 接続完了！質問を待機しています...", flush=True)
 
 start_time = time.time()
-# 起動時にすでに残っている古い質問は無視する
-processed_q = str(cloud.get_var("質問"))
+# 起動時に古い質問を0にリセットする
+cloud.set_var("質問", "0")
+processed_q = "0"
+
 
 while time.time() - start_time < 19800:
     try:
