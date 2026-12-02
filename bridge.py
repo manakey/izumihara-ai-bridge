@@ -16,7 +16,6 @@ CHARS = (
     "っゃゅょッャュョー0123456789、。！？ "
 )
 
-# 3桁統一（100〜250）
 def encode_text(text):
     res = []
     for c in text:
@@ -43,29 +42,26 @@ cloud = session.connect_cloud(PROJECT_ID)
 print("3. 接続完了！質問を待機しています...", flush=True)
 
 start_time = time.time()
-last_q = ""
+# 起動時にすでに残っている古い質問は無視する
+processed_q = str(cloud.get_var("質問"))
 
 while time.time() - start_time < 19800:
     try:
-        # クラウド変数の最新値を取得
         q_num = str(cloud.get_var("質問"))
-        if q_num and q_num != "0" and q_num != last_q:
-            last_q = q_num
+        if q_num and q_num != "0" and q_num != processed_q:
+            # 処理開始時点で記憶して重複実行を完全ブロック
+            processed_q = q_num
             q_text = decode_text(q_num)
-            print(f"【受信】数字={q_num} -> 文字={q_text}", flush=True)
+            print(f"【受信】{q_text}", flush=True)
 
-            # 15秒 -> 60秒に変更
             r = requests.post(WORKER_URL, json={"prompt": q_text}, timeout=60)
-
             ans_text = r.json().get("reply", "つうしんエラーです")
             print(f"【AI回答】{ans_text}", flush=True)
 
-            # 回答を数値化して書き込み
             ans_num = encode_text(ans_text)
             cloud.set_var("回答", ans_num if ans_num else "100")
-            time.sleep(0.3)
+            time.sleep(1.0) # Scratchサーバーの連続更新制限を確実に回避
             cloud.set_var("質問", "0")
-            last_q = "0"
             print("【送信完了】Scratchへ書き込みました", flush=True)
     except Exception as e:
         print(f"【エラー発生】{e}", flush=True)
